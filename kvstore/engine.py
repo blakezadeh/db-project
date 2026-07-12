@@ -93,6 +93,12 @@ class Engine(
             payload.append(value)
         return len(payload)
 
+    def _apply_pop(self, key, left):
+        payload = self._list_payload(key)
+        if not payload:
+            return None  # missing or empty list, nothing to pop
+        return payload.pop(0 if left else -1)
+
     def _apply_incr(self, key, delta):
         item = self._data.get(key)
         if item is None:
@@ -175,6 +181,8 @@ class Engine(
             elif op in ("LPUSH", "RPUSH"):
                 _, key, value = record.split(maxsplit=2)
                 self._apply_push(key, value, left=(op == "LPUSH"))
+            elif op in ("LPOP", "RPOP"):
+                self._apply_pop(tokens[1], left=(op == "LPOP"))
             elif op == "INCR":
                 self._apply_incr(tokens[1], 1)
             elif op == "DECR":

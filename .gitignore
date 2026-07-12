@@ -9,3 +9,6 @@ __pycache__/
 
 # macos
 .DS_Store
+gradebot
+gradebot_*.tar.gz
+LICENSE

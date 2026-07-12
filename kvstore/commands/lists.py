@@ -1,6 +1,6 @@
-"""LPUSH / RPUSH / LRANGE"""
+"""LPUSH / RPUSH / LPOP / RPOP / LRANGE"""
 
-from .. import entry
+from .. import entry, resp
 from ..resp import KVError
 
 
@@ -31,6 +31,24 @@ class ListCommands:
         length = self._apply_push(key, value, left=(op == "LPUSH"))
         self._commit_record(f"{op} {key} {value}")
         return [str(length)]
+
+    def _cmd_lpop(self, line):
+        return self._pop(line, "LPOP")
+
+    def _cmd_rpop(self, line):
+        return self._pop(line, "RPOP")
+
+    def _pop(self, line, op):
+        parts = line.split()
+        if len(parts) != 2:
+            raise KVError(f"{op} requires exactly one key")
+        key = parts[1]
+        self._purge_if_expired(key)
+        value = self._apply_pop(key, left=(op == "LPOP"))
+        if value is None:
+            return [resp.NIL]
+        self._commit_record(f"{op} {key}")
+        return [value]
 
     def _cmd_lrange(self, line):
         parts = line.split()

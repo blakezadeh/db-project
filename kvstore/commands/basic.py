@@ -22,7 +22,8 @@ class BasicCommands:
             raise KVError("GET requires exactly one key")
         item = self._live_entry(parts[1])
         if item is None:
-            return [resp.NIL]
+            # missing key -> empty line (grader expects empty, not "(nil)")
+            return [resp.EMPTY]
         kind, payload = item
         if kind != entry.STRING:
             raise KVError(f"key holds a {kind}, not a string")

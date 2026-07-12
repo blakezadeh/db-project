@@ -25,7 +25,7 @@ class TestPersistence(EngineTestCase):
         self.run_cmd("SET k v")
         self.run_cmd("DEL k")
         self.restart()
-        self.assertEqual(self.run_cmd("GET k"), ["(nil)"])
+        self.assertEqual(self.run_cmd("GET k"), [""])
 
     def test_hash_and_list_survive_restart(self):
         self.run_cmd("HSET user name alice")
@@ -44,18 +44,25 @@ class TestPersistence(EngineTestCase):
 
     def test_expiry_survives_restart(self):
         self.run_cmd("SET k v")
-        self.run_cmd("EXPIRE k 10")
+        self.run_cmd("EXPIRE k 10000")
         self.restart()
-        self.assertEqual(self.run_cmd("TTL k"), ["10"])
+        self.assertEqual(self.run_cmd("TTL k"), ["10000"])
         self.clock.advance(11)
         self.restart()
-        self.assertEqual(self.run_cmd("GET k"), ["(nil)"])
+        self.assertEqual(self.run_cmd("GET k"), [""])
+
+    def test_pop_survives_restart(self):
+        for v in ["a", "b", "c"]:
+            self.run_cmd(f"RPUSH q {v}")
+        self.run_cmd("LPOP q")
+        self.restart()
+        self.assertEqual(self.run_cmd("LRANGE q 0 -1"), ["b", "c"])
 
     def test_flushdb_empties_file(self):
         self.run_cmd("SET k v")
         self.run_cmd("FLUSHDB")
         self.restart()
-        self.assertEqual(self.run_cmd("GET k"), ["(nil)"])
+        self.assertEqual(self.run_cmd("GET k"), [""])
         self.assertEqual(os.path.getsize(self.path), 0)
 
     def test_torn_final_record_is_tolerated(self):
