@@ -1,0 +1,11 @@
+# runtime db file, not source
+data.db
+
+# python junk
+__pycache__/
+*.pyc
+.ruff_cache/
+.venv/
+
+# macos
+.DS_Store
