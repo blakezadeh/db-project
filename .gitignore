@@ -1,5 +1,6 @@
 # runtime db file, not source
 data.db
+data.db.lock
 
 # python junk
 __pycache__/

@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """entry point - runs the kv store against data.db in the current dir"""
 
-from kvstore.cli import run
-from kvstore.engine import Engine
+from kvstore.supervisor import run_supervised
 
 
 def main():
-    run(Engine("data.db"))
+    run_supervised("data.db")
 
 
 if __name__ == "__main__":
