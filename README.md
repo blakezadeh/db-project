@@ -1,6 +1,6 @@
 # kv store
 
-simple persistent key-value store for CSCE 4350 project 1. written in
+Project for my course. written in
 python, no dependencies.
 
 ## run it
